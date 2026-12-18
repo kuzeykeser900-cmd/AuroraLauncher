@@ -7,12 +7,11 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project ZIP
+      - name: Extract project
         run: |
           mkdir source
           unzip -q AuroraLauncher-phone-build.zip -d source
@@ -25,17 +24,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-  run: |
-    echo "sdk.dir=$ANDROID_HOME" > local.properties
-    sdkmanager --sdk_root="$ANDROID_HOME" --licenses
-    sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      
-
-      - name: Install SDK packages
+      - name: Install Android SDK
         run: |
-          sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -45,6 +37,7 @@ jobs:
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
           gradle --no-daemon :app:assembleDebug
 
       - name: Upload APK
@@ -52,4 +45,3 @@ jobs:
         with:
           name: AuroraLauncher-debug-apk
           path: source/**/app/build/outputs/apk/debug/*.apk
-
